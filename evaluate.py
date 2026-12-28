@@ -252,6 +252,7 @@ if __name__ == "__main__":
             data_dir=args.data_dir,
             proc_num=args.proc_num,
             n_repeats=3,
+            auto_extract_answer=args.auto_extract_answer,
             extractor=extractor,
         ),
         "mmlu_pro": partial(
