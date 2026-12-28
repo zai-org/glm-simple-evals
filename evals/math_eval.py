@@ -141,17 +141,19 @@ def check_equality(sampler: SamplerBase, expr1: str, expr2: str):
     return "yes" in response.lower().strip()
 
 
-def process_func(sampler, equality_checker, row: dict):
+def process_func(sampler, equality_checker, row: dict, *, extractor=None):
     prompt_messages = [
         dict(content=QUERY_TEMPLATE.format(Question=row["Question"]), role="user")
     ]
     response = sampler(prompt_messages)
     extracted_answer = extract_boxed_answer(response)
+    if extracted_answer is None and extractor is not None:
+        extracted_answer = common.extract_answer(extractor, row["Question"], response) or None
     if extracted_answer is None:
         extracted_answer = ""
         score = 0
     else:
-        if grade_answer(extracted_answer, row["Answer"]):
+        if grade_answer(extracted_answer, str(row["Answer"])):
             score = 1
         else:
             score = check_equality(equality_checker, row["Answer"], extracted_answer)
@@ -192,7 +194,10 @@ class MathEval(Eval):
     def __call__(self, sampler: SamplerBase) -> EvalResult:
         proc_num = min(self.proc_num, 50)
         results = common.map_with_progress(
-            partial(process_func, sampler, self.equality_checker),
+            partial(
+                process_func, sampler, self.equality_checker,
+                extractor=(self.extractor or self.equality_checker) if self.auto_extract_answer else None,
+            ),
             self.examples,
             num_threads=proc_num,
         )
