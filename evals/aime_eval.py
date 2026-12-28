@@ -32,7 +32,7 @@ def check_equality(sampler: SamplerBase, expr1: str, expr2: str):
             break
     if len(response) == 0:
         return 0
-    return "yes" in response.lower().strip()
+    return response.strip().lower() == "yes"
 
 
 def process_func(sampler, equality_checker, row: dict):
