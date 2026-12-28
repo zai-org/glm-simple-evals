@@ -56,21 +56,9 @@ def format_example(question, options, cot_content=""):
 
 
 def extract_answer(text):
-    pattern = r"answer is \(?([A-J])\)?"
-    match = re.search(pattern, text)
-    if match:
-        return match.group(1)
-    else:
-        print("1st answer extract failed\n")
-        return extract_again(text)
-
-
-def extract_again(text):
-    match = re.search(r".*[aA]nswer:\s*([A-J])", text)
-    if match:
-        return match.group(1)
-    else:
-        return extract_final(text)
+    pattern = r"(?i:\banswer(?:\s+is\b|\s*:))\s*\(?([A-J])\b\)?"
+    matches = re.findall(pattern, text)
+    return matches[-1] if matches else extract_final(text)
 
 
 def extract_final(text):
